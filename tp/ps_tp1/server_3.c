@@ -19,6 +19,7 @@
 #include <stdbool.h>
 
 volatile bool running = true;
+int pid;
 
 void message(void){
     printf("Message de la fonction message().\n");
@@ -27,6 +28,7 @@ void message(void){
 void signal_receiver(int signal_number){
     printf( "Signal Number : %d\n", signal_number);
     printf("Signal Received \n");
+    kill(pid,SIGKILL);
     running = false;
 }
 
@@ -48,12 +50,16 @@ int main()
         perror("Error installing signal handler");
         exit(EXIT_FAILURE);
     }
-
+    // Installer le gestionnaire de signal pour SIGINT (kill)
     if (sigaction(SIGTERM, &sa, NULL) == -1) {
         perror("Error installing signal handler");
         exit(EXIT_FAILURE);
     }
-
+    if (sigaction(SIGCHLD, &sa, NULL) == -1) {
+        perror("Error installing signal handler");
+        exit(EXIT_FAILURE);
+    }
+    // Installer le gestionnaire de signal pour SIGINT (kill -9)
     // if (sigaction(SIGKILL, &sa, NULL) == -1) {
     //     perror("Error installing signal handler");
     //     exit(EXIT_FAILURE);
@@ -91,4 +97,17 @@ Alors le Fils et le Père sont dans le même process groupe. De plus, le père e
 /*
 Quand on envoie un signal comme on a fait maintenant avec CTRL-C, le processus est envoyé au groupe et non pas à un processus précis.
 Ca veut dire que tout les membres du groupes recoivent le même signal et donc tous s'arrête (Ici les 2).
+*/
+
+/*
+En faisant kill *PID* du Fils, on constate que le processus de père est toujours entrain de fonctionner comme
+si rien ne s'est passé.
+Mais, le PID du fils est toujours dans ps aj, ce qui signifie que le processus Fils ne disparait que lorsqu'on
+kill le père aussi.
+Après avoir tuer le Père aussi, le processus du Fils et du Père ne sont plus visibles dans la table ps aj.
+*/
+
+/*
+Après configuration du code pour donner un signal au père, on constate que lorsqu'on tue le père
+au début, le fils reste à fonctionner.
 */
