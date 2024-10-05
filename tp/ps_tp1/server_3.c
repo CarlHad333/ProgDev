@@ -19,7 +19,7 @@
 #include <stdbool.h>
 
 volatile bool running = true;
-int pid;
+int pid;// Mettre le pid en global pour l'y acceder dans la fonction signal_receiver
 
 void message(void){
     printf("Message de la fonction message().\n");
