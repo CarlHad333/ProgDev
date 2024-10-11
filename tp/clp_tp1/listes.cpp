@@ -37,10 +37,27 @@ void test_21(){
     print_list(random_list());
 }
 
+int_list_t map_iter(const int_list_t &list, std::function<int(int)> f){
+    int_list_t listmapped;
+    for (auto i : list) {
+        listmapped.push_front(f(i));
+    }
+    return listmapped;
+}
+
+void test_22(){
+    std::cout << "*** test_22 ***\n";
+    int_list_t list = random_list();
+    print_list(list);
+    int_list_t mappedlist = map_iter(list,[](int n1) -> int {return n1*3;});
+    print_list(mappedlist);
+}
+
 int main()
 {
     std::srand( std::time( nullptr ));
     test_21();
+    test_22();
     return 0;
 }
 
