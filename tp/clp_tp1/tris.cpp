@@ -21,7 +21,7 @@ void print_tab(const int_tab_t &vecteur) {
     for (int i = 0; i < vecsize; i++){
         std::cout << vecteur[i] << " ";
     }
-    std::cout << "]";
+    std::cout << "]\n";
 }
 
 int_tab_t test_11(){
@@ -31,9 +31,26 @@ int_tab_t test_11(){
     return tab;
 }
 
+int_tab_t random_tab(int_tab_t &vecteur) {
+    int vecsize = vecteur.size();
+    for (int i = 0; i < vecsize; i++){
+        vecteur[i] = (rand() % 21) - 10;
+    }
+    return vecteur;
+}
+
+int_tab_t test_12(){
+    int_tab_t newtab(10);
+    newtab = random_tab(newtab);
+    print_tab(newtab);
+    return newtab;
+}
+
 int main()
 {
+    std::srand( std::time( nullptr ));
     int_tab_t tab = test_11();
+    int_tab_t randtab = test_12();
     return 0;
 }
 
