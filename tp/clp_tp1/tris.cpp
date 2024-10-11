@@ -109,6 +109,33 @@ void test_14(){
     print_tab(sorttabgreater);
 }
 
+int_tab_t sort_tab_3(int_tab_t &vecteur, std::function<bool(int,int)> f){
+    int vecsize = vecteur.size();
+    for (int i = 0; i < vecsize - 1; i++) {
+        int minvalue = i;
+        for (int j = i + 1; j < vecsize; j++) {
+            if (f(vecteur[j],vecteur[minvalue])) {
+                minvalue = j;
+            }
+        }
+        if (minvalue != i) {
+            std::swap(vecteur[i], vecteur[minvalue]);
+        }
+    }    
+    return vecteur;
+}
+
+void test_15(){
+    std::cout << "*** test_15 ***\n";
+    int_tab_t tab15(10);
+    int_tab_t randtab15 = random_tab(tab15);
+    print_tab(randtab15);
+    int_tab_t sorttabless = sort_tab_3(randtab15,[](int n1, int n2) -> bool {return abs(n1) < abs(n2);});
+    print_tab(sorttabless);
+    int_tab_t sorttabgreater = sort_tab_3(randtab15,[](int n1, int n2) -> bool {return abs(n1) > abs(n2);});
+    print_tab(sorttabgreater);
+}
+
 int main()
 {
     std::srand( std::time( nullptr ));
@@ -116,6 +143,7 @@ int main()
     int_tab_t randtab = test_12();
     int_tab_t sorttab = test_13();
     test_14();
+    test_15();
     return 0;
 }
 
