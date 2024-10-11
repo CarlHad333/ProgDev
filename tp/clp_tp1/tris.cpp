@@ -41,6 +41,7 @@ int_tab_t random_tab(int_tab_t &vecteur) {
 }
 
 int_tab_t test_12(){
+    std::cout << "*** test_12 ***\n";
     int_tab_t newtab(10);
     newtab = random_tab(newtab);
     print_tab(newtab);
@@ -64,6 +65,7 @@ int_tab_t sort_tab_1(int_tab_t &vecteur) {
 }
 
 int_tab_t test_13(){
+    std::cout << "*** test_13 ***\n";
     int_tab_t tab13(10);
     int_tab_t randtab13 = random_tab(tab13);
     print_tab(randtab13);
@@ -72,12 +74,48 @@ int_tab_t test_13(){
     return sorttab;
 }
 
+bool less(int n1, int n2){
+    return n1 < n2;
+}
+
+bool greater(int n1, int n2){
+    return n1 > n2;
+}
+
+int_tab_t sort_tab_2(int_tab_t &vecteur, bool (*f)(int, int) ){
+    int vecsize = vecteur.size();
+    for (int i = 0; i < vecsize - 1; i++) {
+        int minvalue = i;
+        for (int j = i + 1; j < vecsize; j++) {
+            if (f(vecteur[j],vecteur[minvalue])) {
+                minvalue = j;
+            }
+        }
+        if (minvalue != i) {
+            std::swap(vecteur[i], vecteur[minvalue]);
+        }
+    }    
+    return vecteur;
+}
+
+void test_14(){
+    std::cout << "*** test_14 ***\n";
+    int_tab_t tab14(10);
+    int_tab_t randtab14 = random_tab(tab14);
+    print_tab(randtab14);
+    int_tab_t sorttabless = sort_tab_2(randtab14,less);
+    print_tab(sorttabless);
+    int_tab_t sorttabgreater = sort_tab_2(randtab14,greater);
+    print_tab(sorttabgreater);
+}
+
 int main()
 {
     std::srand( std::time( nullptr ));
     int_tab_t tab = test_11();
     int_tab_t randtab = test_12();
     int_tab_t sorttab = test_13();
+    test_14();
     return 0;
 }
 
