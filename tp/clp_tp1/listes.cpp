@@ -5,6 +5,7 @@
  * listes.cpp
  */
 
+#include <cstdio>
 #include <iostream>
 #include <forward_list>
 #include <functional>
@@ -73,12 +74,25 @@ void test_23(){
     print_list(filteredlist);
 }
 
+void test_24(){
+    std::cout << "*** test_24 ***\n";
+    int_list_t list = random_list();
+    print_list(list);
+    int randomnumber = rand() % 5 + 1;
+    printf("Random Number : %d\n",randomnumber);
+    int_list_t mappedlist = map_iter(list,[randomnumber](int n1) -> int {return n1*randomnumber;});
+    print_list(mappedlist);
+    int_list_t filteredlist = filter_iter(mappedlist, [](int n1) -> int {return n1 % 2 == 0;});
+    print_list(filteredlist);
+}
+
 int main()
 {
     std::srand( std::time( nullptr ));
     test_21();
     test_22();
     test_23();
+    test_24();
     return 0;
 }
 
