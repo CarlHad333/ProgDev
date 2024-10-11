@@ -53,11 +53,32 @@ void test_22(){
     print_list(mappedlist);
 }
 
+int_list_t filter_iter(const int_list_t &list, std::function<bool(int)> f){
+    int_list_t filteredlist;
+    for (auto i : list){
+        if (f(i)) {
+        filteredlist.push_front(i);
+        }
+    }
+    return filteredlist;
+}
+
+void test_23(){
+    std::cout << "*** test_23 ***\n";
+    int_list_t list = random_list();
+    print_list(list);
+    int_list_t mappedlist = map_iter(list,[](int n1) -> int {return n1*3;});
+    print_list(mappedlist);
+    int_list_t filteredlist = filter_iter(mappedlist, [](int n1) -> int {return n1 % 2 == 0;});
+    print_list(filteredlist);
+}
+
 int main()
 {
     std::srand( std::time( nullptr ));
     test_21();
     test_22();
+    test_23();
     return 0;
 }
 
