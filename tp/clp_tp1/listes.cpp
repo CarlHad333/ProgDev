@@ -5,6 +5,8 @@
  * listes.cpp
  */
 
+#include <algorithm>
+#include <climits>
 #include <cstdio>
 #include <iostream>
 #include <forward_list>
@@ -86,6 +88,25 @@ void test_24(){
     print_list(filteredlist);
 }
 
+int reduce(const int_list_t &list, int n, std::function<int(int,int)> f){
+    int val = n;
+    if (list.empty()){
+        return 0;
+    }
+    for (auto i : list){
+        val = f(val,i);
+    }
+    return val;
+}
+
+void test_25(){
+    std::cout << "*** test_25 ***\n";
+    int_list_t randomlist = random_list();
+    print_list(randomlist);
+    printf("Plus Grand : %d\n", reduce(randomlist, INT_MIN, [](int n1,int n2) -> int{return std::max(n1,n2);}));
+    printf("Plus Petit : %d\n", reduce(randomlist, INT_MAX, [](int n1,int n2) -> int{return std::min(n1,n2);}));
+}
+
 int main()
 {
     std::srand( std::time( nullptr ));
@@ -93,6 +114,7 @@ int main()
     test_22();
     test_23();
     test_24();
+    test_25();
     return 0;
 }
 
