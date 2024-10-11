@@ -11,12 +11,14 @@
 #include <iostream>
 #include <forward_list>
 #include <functional>
+#include <iterator>
 #include <limits>
 
 #include <cstdlib>
 #include <ctime>
 
 using int_list_t = std::forward_list< int >;
+using int_list_iter_t = int_list_t::const_iterator;
 
 int_list_t random_list(){
     int listsize = rand() % 11;
@@ -107,6 +109,29 @@ void test_25(){
     printf("Plus Petit : %d\n", reduce(randomlist, INT_MAX, [](int n1,int n2) -> int{return std::min(n1,n2);}));
 }
 
+int fold_left_aux(int_list_iter_t it, int_list_iter_t it_fin,int n, std::function<int(int,int)> f){
+    int val = n;
+    if (it == it_fin){
+        return n;
+    }
+    return fold_left_aux(std::next(it), it_fin, f(n, *it), f);
+}
+
+int fold_left(const int_list_t &list, int n, std::function<int(int,int)> f){
+    if (list.empty()){
+        return 0;
+    }
+    return fold_left_aux(list.begin(),list.end(), n, f);
+}
+
+void test_31() {
+    std::cout << "*** test_31 ***\n";
+    int_list_t randomlist = random_list();
+    print_list(randomlist);
+    printf("Plus Grand : %d\n", fold_left(randomlist, INT_MIN, [](int n1,int n2) -> int{return std::max(n1,n2);}));
+    printf("Plus Petit : %d\n", fold_left(randomlist, INT_MAX, [](int n1,int n2) -> int{return std::min(n1,n2);}));
+}
+
 int main()
 {
     std::srand( std::time( nullptr ));
@@ -115,6 +140,7 @@ int main()
     test_23();
     test_24();
     test_25();
+    test_31();
     return 0;
 }
 
