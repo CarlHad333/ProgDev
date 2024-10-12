@@ -62,7 +62,7 @@ int_list_t filter_iter(const int_list_t &list, std::function<bool(int)> f){
     int_list_t filteredlist;
     for (auto i : list){
         if (f(i)) {
-        filteredlist.push_front(i);
+            filteredlist.push_front(i);
         }
     }
     return filteredlist;
@@ -132,6 +132,56 @@ void test_31() {
     printf("Plus Petit : %d\n", fold_left(randomlist, INT_MAX, [](int n1,int n2) -> int{return std::min(n1,n2);}));
 }
 
+int_list_t map_aux(int_list_iter_t it, int_list_iter_t it_fin, std::function<int(int)> f){
+    if (it == it_fin){
+        return int_list_t();
+    }
+
+    int_list_t result;
+    result.push_front(f(*it)); 
+    int_list_t tail = map_aux(std::next(it), it_fin, f);
+
+    result.insert_after(result.before_begin(), tail.begin(), tail.end());
+
+    return result;
+}
+
+int_list_t map(const int_list_t &list, std::function<int(int)> f){
+    return map_aux(list.begin(),list.end(),f);
+}
+
+int_list_t filter_aux(int_list_iter_t it, int_list_iter_t it_fin, std::function<int(int)> f){
+    if (it == it_fin){
+        return int_list_t();
+    }
+    
+    int_list_t result;
+    if (f(*it)){
+        result.push_front(*it);
+    }
+    int_list_t tail = filter_aux(std::next(it), it_fin, f); 
+
+    result.insert_after(result.before_begin(), tail.begin(), tail.end());
+
+    return result;
+}
+
+int_list_t filter(const int_list_t &list, std::function<bool(int)> f){
+    return filter_aux(list.begin(),list.end(),f);
+}
+
+void test_32(){
+    std::cout << "*** test_32 ***\n";
+    int_list_t list = random_list();
+    print_list(list);
+    int randomnumber = rand() % 5 + 1;
+    printf("Random Number : %d\n",randomnumber);
+    int_list_t mappedlist = map(list,[randomnumber](int n1) -> int {return n1*randomnumber;});
+    print_list(mappedlist);
+    int_list_t filteredlist = filter(mappedlist, [](int n1) -> int {return n1 % 2 == 0;});
+    print_list(filteredlist);
+}
+
 int main()
 {
     std::srand( std::time( nullptr ));
@@ -141,6 +191,7 @@ int main()
     test_24();
     test_25();
     test_31();
+    test_32();
     return 0;
 }
 
