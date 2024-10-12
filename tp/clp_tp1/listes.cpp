@@ -194,6 +194,35 @@ void test_41(){
     print_list(filteredlist);
 }
 
+int fold_right_aux(int_list_iter_t it, int_list_iter_t it_fin,int n, std::function<int(int,int)> f){
+    int val = n;
+    if (it == it_fin){
+        return val;
+    }
+    int res = fold_right_aux(std::next(it),it_fin, n, f);
+    return f(*it, res);
+}
+
+int fold_right(const int_list_t &list, int n, std::function<int(int,int)> f){
+    if (list.empty()){
+        return 0;
+    }
+    return fold_right_aux(list.begin(),list.end(), n, f);
+}
+
+void test_42(){
+    std::cout << "*** test_42 ***\n";
+    int_list_t randomlist = random_list();
+    print_list(randomlist);
+    printf("Soustraction Right : %d\n", fold_right(randomlist, 0, [](int n1, int n2) -> int {return n1-n2;}));
+    printf("Soustraction Left : %d\n", fold_left(randomlist, 0, [](int n1, int n2) -> int {return n1-n2;}));    
+    printf("Plus Grand Right : %d\n", fold_right(randomlist, INT_MIN, [](int n1,int n2) -> int{return std::max(n1,n2);}));
+    printf("Plus Grand Left : %d\n", fold_left(randomlist, INT_MIN, [](int n1,int n2) -> int{return std::max(n1,n2);}));
+    printf("Plus Petit Right : %d\n", fold_right(randomlist, INT_MAX, [](int n1,int n2) -> int{return std::min(n1,n2);}));
+    printf("Plus Petit Left : %d\n", fold_left(randomlist, INT_MAX, [](int n1,int n2) -> int{return std::min(n1,n2);}));
+
+}
+
 int main()
 {
     std::srand( std::time( nullptr ));
@@ -204,6 +233,26 @@ int main()
     test_25();
     test_31();
     test_32();
+    test_41();
+    test_42();
     return 0;
 }
 
+
+// Basically we can see that in the final question 4.2 that fold_left and fold_right
+// give the same answer for the biggest number and the lowest number.
+// En revanche, la valeur de soustraction ne doit pas être la même.
+// Exemple : 
+/*
+fold_left(-, 0, {1, 2, 3, 4}) = (((0 - 1) - 2) - 3) - 4
+                          = -1 - 2 - 3 - 4
+                          = -10
+
+fold_right(-, 0, {1, 2, 3, 4}) = 1 - (2 - (3 - (4 - 0)))
+                               = 1 - (2 - (3 - 4))
+                               = 1 - (2 - (-1))
+                               = 1 - 3
+                               = -2
+
+Alors on peut conclure que fold_left() et fold_right() ne donnent pas toujours le même résultat pour une même fonction utilisée pour faire la réduction.
+*/
