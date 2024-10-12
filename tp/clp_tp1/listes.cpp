@@ -12,7 +12,6 @@
 #include <forward_list>
 #include <functional>
 #include <iterator>
-#include <limits>
 
 #include <cstdlib>
 #include <ctime>
@@ -177,6 +176,19 @@ void test_32(){
     int randomnumber = rand() % 5 + 1;
     printf("Random Number : %d\n",randomnumber);
     int_list_t mappedlist = map(list,[randomnumber](int n1) -> int {return n1*randomnumber;});
+    print_list(mappedlist);
+    int_list_t filteredlist = filter(mappedlist, [](int n1) -> int {return n1 % 2 == 0;});
+    print_list(filteredlist);
+}
+
+void test_41(){
+    std::cout << "*** test_41 ***\n";
+    int_list_t list = random_list();
+    print_list(list);
+    int randomnumber = rand() % 5 + 1;
+    printf("Random Number : %d\n",randomnumber);
+    std::multiplies<int> mul_int;
+    int_list_t mappedlist = map(list,[randomnumber, &mul_int](int a) -> int {return mul_int(randomnumber, a);});
     print_list(mappedlist);
     int_list_t filteredlist = filter(mappedlist, [](int n1) -> int {return n1 % 2 == 0;});
     print_list(filteredlist);
