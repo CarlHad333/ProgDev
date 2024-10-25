@@ -72,6 +72,34 @@ TEST( TestNumber, TestNumberCopyEqual )
     EXPECT_EQ( os.str(), "12345");
 }
 
+TEST( TestNumber, TestNumberAdd )
+{
+    Number n1{ 100 };
+    n1.add(10);
+    std::ostringstream os;
+    os << n1;
+    EXPECT_EQ( os.str(), "110");
+}
+
+TEST( TestNumber, TestNumberMultiply )
+{
+    Number n1{ 100 };
+    n1.multiply(10);
+    std::ostringstream os;
+    os << n1;
+    EXPECT_EQ( os.str(), "1000");
+}
+
+TEST( TestNumber, TestFactorial123 )
+{
+    Number n{ 123 };
+    std::ostringstream os;
+    os << n.factorial( 123 );;
+    EXPECT_EQ( os.str(), "121463043670253296757662432418812958554542170884833823153289181618292"
+                         "358923621676688311569606126402021707358352212940477825910915704116514"
+                         "72186029519906261646730733907419814952960000000000000000000000000000" );
+}
+
 int main( int argc, char * argv[] )
 {
     std::srand( std::time( nullptr ));

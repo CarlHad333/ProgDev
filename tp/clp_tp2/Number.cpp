@@ -46,6 +46,45 @@ Number::Digit* Number::copy_number(const Digit* other) {
     return new_digit;
 }
 
+void Number::add(unsigned int i) {
+    add_number(first_, i);
+}
+
+void Number::add_number(Digit* first_, unsigned int i, unsigned long carry) {
+    if (first_ == nullptr) return;
+    unsigned long add{ first_->digit_ + i + carry };
+    first_->digit_ = add % number_base;
+    if (first_->next_ != nullptr) {
+        add_number(first_->next_, 0, add / number_base);
+    } else if (add >= number_base) {
+        first_->next_ = build_number(add / number_base);
+    }
+}
+
+void Number::multiply(unsigned int i) {
+    multiply_number(first_, i);
+}
+
+void Number::multiply_number(Digit* first_, unsigned int i, unsigned long carry) {
+    if (first_ == nullptr) return;
+    unsigned long mul{ first_->digit_ * i + carry };
+    first_->digit_ = mul % number_base;
+    if (first_->next_ != nullptr) {
+        multiply_number(first_->next_, i, mul / number_base);
+    } else if (mul >= number_base) {
+        first_->next_ = build_number(mul / number_base);
+    }
+}
+
+Number Number::factorial(unsigned int i) {
+    if (i <= 1) return Number(1);
+    Number result(i);
+    while (--i > 0) {
+        result.multiply(i);
+    }
+    return result;
+}
+
 void Number::destroy_number(Digit* first_) {
     if (first_ != nullptr) {
         destroy_number(first_->next_);

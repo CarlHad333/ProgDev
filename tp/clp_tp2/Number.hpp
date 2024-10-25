@@ -26,6 +26,9 @@ public:
 
     // Méthodes de manipulation
     void swap(Number& n);
+    void add(unsigned int i);
+    void multiply(unsigned int i);
+    Number factorial(unsigned int i);
 
     // Opérateur d'affectation
     Number& operator=(const Number& n);
@@ -45,6 +48,8 @@ private:
     Digit* build_number(unsigned long l);
     void destroy_number(Digit* first_);
     Digit* copy_number(const Digit* other);
+    void add_number(Digit* first_, unsigned int i, unsigned long carry = 0);
+    void multiply_number(Digit* first_, unsigned int i, unsigned long carry = 0);
 };
 
 inline std::ostream& operator<<(std::ostream& out, const Number& n)
