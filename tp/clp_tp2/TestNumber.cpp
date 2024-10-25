@@ -99,6 +99,25 @@ TEST( TestNumber, TestFactorial123 )
                          "72186029519906261646730733907419814952960000000000000000000000000000" );
 }
 
+TEST( TestNumber, TestLecture )
+{
+    Number n1{ "100" };
+    std::ostringstream os;
+    os << n1;
+    EXPECT_EQ( os.str(), "100");
+}
+
+TEST( TestNumber, TestOperateurIn )
+{
+    std::string nombre = "2148950428723410808374420839428342845423847234782";
+    Number n1{ 333 };
+    std::istringstream is{ nombre };
+    std::ostringstream os;
+    is >> n1;
+    os << n1;
+    EXPECT_EQ(os.str(), nombre);
+}
+
 int main( int argc, char * argv[] )
 {
     std::srand( std::time( nullptr ));

@@ -8,6 +8,7 @@
 #include "Number.hpp"
 #include <stdexcept>
 #include <iostream>
+#include <string>
 
 Number::Number(unsigned long l) : first_(nullptr) {
     first_ = build_number(l);
@@ -44,6 +45,17 @@ Number::Digit* Number::copy_number(const Digit* other) {
     if (other == nullptr) return nullptr;
     Digit* new_digit = new Digit{ other->digit_, copy_number(other->next_) };
     return new_digit;
+}
+
+Number::Digit* Number::build_string_number(const std::string& s, size_t index) {
+    if (index == -1) {
+        return nullptr;
+    }
+
+    Digit* current = new Digit();
+    current->digit_ = s[index] - '0';
+    current->next_ = build_string_number(s, index - 1);
+    return current;
 }
 
 void Number::add(unsigned int i) {
@@ -85,6 +97,24 @@ Number factorial(unsigned int i) {
     return result;
 }
 
+Number::Number(std::string s) : first_(nullptr) {
+    try {
+        if (s.empty()) {
+            throw std::invalid_argument("Ne doit pas être vide");
+        }
+        for (char c : s) {
+            if (!std::isdigit(c)) {
+                throw std::invalid_argument("La chaîne doit contenir uniquement des chiffres décimaux.");
+            }
+        }
+        first_ = build_string_number(s, s.size() - 1);
+    } catch (const std::invalid_argument& e) {
+        std::cerr << "Argument invalide: " << e.what() << "\n";
+    } catch (const std::out_of_range& e) {
+        std::cerr << "Out of range: " << e.what() << "\n";
+    }
+}
+
 void Number::destroy_number(Digit* first_) {
     if (first_ != nullptr) {
         destroy_number(first_->next_);
@@ -107,6 +137,22 @@ void Number::swap(Number& n) {
 
 std::istream & operator>>( std::istream & in, Number & n )
 {
-    // TODO
+    std::string number_str;
+
+    in >> std::ws;
+    while (in.good()) {
+        int c = in.get();
+        if (std::isdigit(c)) {
+            number_str += static_cast<char>(c);
+        } else {
+            in.putback(c);
+            break;
+        }
+    }
+
+    if (!number_str.empty()) {
+        n = Number(number_str);
+    }
+
     return in;
 }

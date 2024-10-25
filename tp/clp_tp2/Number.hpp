@@ -45,15 +45,17 @@ private:
     // Méthodes internes
     void print_recursive(const Digit* first_, std::ostream& out) const;
     Digit* build_number(unsigned long l);
+    Digit* build_string_number(const std::string& s, size_t index = 0);
     void destroy_number(Digit* first_);
     Digit* copy_number(const Digit* other);
     void add_number(Digit* first_, unsigned int i, unsigned long carry = 0);
     void multiply_number(Digit* first_, unsigned int i, unsigned long carry = 0);
 };
 
+
 Number factorial(unsigned int i);
 
-inline std::istream & operator>>( std::istream & in, Number & n );
+std::istream& operator>>( std::istream & in, Number & n );
 
 inline std::ostream& operator<<(std::ostream& out, const Number& n)
 {
