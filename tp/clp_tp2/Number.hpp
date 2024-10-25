@@ -28,7 +28,6 @@ public:
     void swap(Number& n);
     void add(unsigned int i);
     void multiply(unsigned int i);
-    Number factorial(unsigned int i);
 
     // Opérateur d'affectation
     Number& operator=(const Number& n);
@@ -51,6 +50,10 @@ private:
     void add_number(Digit* first_, unsigned int i, unsigned long carry = 0);
     void multiply_number(Digit* first_, unsigned int i, unsigned long carry = 0);
 };
+
+Number factorial(unsigned int i);
+
+inline std::istream & operator>>( std::istream & in, Number & n );
 
 inline std::ostream& operator<<(std::ostream& out, const Number& n)
 {

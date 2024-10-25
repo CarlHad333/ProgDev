@@ -76,7 +76,7 @@ void Number::multiply_number(Digit* first_, unsigned int i, unsigned long carry)
     }
 }
 
-Number Number::factorial(unsigned int i) {
+Number factorial(unsigned int i) {
     if (i <= 1) return Number(1);
     Number result(i);
     while (--i > 0) {
@@ -105,3 +105,8 @@ void Number::swap(Number& n) {
     swap(first_, n.first_);
 }
 
+std::istream & operator>>( std::istream & in, Number & n )
+{
+    // TODO
+    return in;
+}
