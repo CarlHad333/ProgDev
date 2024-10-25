@@ -15,12 +15,20 @@ class Number {
 public:
     // Constructeurs
     Number(unsigned long l);
+    Number(const Number& n);
+    Number(std::string s);
 
     // Destructeur
     ~Number();
 
     // Affichage
     void print(std::ostream& out) const;
+
+    // Méthodes de manipulation
+    void swap(Number& n);
+
+    // Opérateur d'affectation
+    Number& operator=(const Number& n);
 
 private:
     using DigitType = unsigned int;
@@ -36,6 +44,7 @@ private:
     void print_recursive(const Digit* first_, std::ostream& out) const;
     Digit* build_number(unsigned long l);
     void destroy_number(Digit* first_);
+    Digit* copy_number(const Digit* other);
 };
 
 inline std::ostream& operator<<(std::ostream& out, const Number& n)

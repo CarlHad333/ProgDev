@@ -53,6 +53,25 @@ TEST( TestNumber, TestNumberRandom )
     EXPECT_EQ( os.str(), std::to_string( r ));
 }
 
+TEST( TestNumber, TestNumberCopyConstructor )
+{
+    Number n1{ 54321 };
+    Number n2{ n1 };
+    std::ostringstream os;
+    os << n2;
+    EXPECT_EQ( os.str(), "54321");
+}
+
+TEST( TestNumber, TestNumberCopyEqual )
+{
+    Number n1{ 12345 };
+    Number n2{ 10 };
+    n2 = n1;
+    std::ostringstream os;
+    os << n2;
+    EXPECT_EQ( os.str(), "12345");
+}
+
 int main( int argc, char * argv[] )
 {
     std::srand( std::time( nullptr ));
