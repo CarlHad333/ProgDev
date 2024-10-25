@@ -9,6 +9,7 @@
  */
 
 
+#include <cstdio>
 #include <iostream>
 #include <iomanip>
 #include <cctype>
@@ -21,54 +22,93 @@
 // commencer un unsigned short.
 // TODO
 
+using DigitType = unsigned short;
+
 // Définir un agrégat Digit permettant de stocker un chiffre entre 0 et 9 (donc de type
 // DigitType) et un pointeur vers le chiffre suivant.
 // TODO
 
+struct Digit{
+    DigitType a;
+    Digit *next;
+};
+
 // Définir le type Number comme pointeur sur un Digit.
 // TODO
+
+using Number = Digit*;
 
 // Définir 10 sous forme de constante nommée number_base, de type DigitType, vous utiliserez
 // cette constante dans votre code chaque fois qu'il s'agira de tenir compte du fait qu'un
 // chiffre stocké dans un Digit est compris entre 0 et 9.
 // TODO
 
+const DigitType number_base = 10;
+
 // Écrire une fonction affichant un nombre (sans retour à la ligne après)
-// void print_number( Number n );
-// {
-//    // TODO
-// }
+void print_number( Number n )
+{
+    if (n->next == nullptr){
+        std::cout << n->a;
+        return;
+    }
+   print_number(n->next);
+   std::cout <<  n->a;
+}
 
 // Définir une fonction test_31() qui construit le nombre 123 et l'affiche. 
 void test_31()
 {
-    std::cout << "test_31: TODO\n";
+    std::cout << "test_31: \n";
+    Digit d1{1,nullptr};
+    Digit d2{2, &d1};
+    Digit d3{3, &d2};
+    Number n = &d3;
+    print_number(n);
+    std::cout << "\n";
 }
 
 // Écrire une fonction libérant la mémoire utilisée pour représenter un nombre
-// void free_number( Number n )
-// {
-//     // TODO
-// }
+void free_number( Number n )
+{
+    if (n == nullptr){
+        delete n;
+        return;
+    }
+   free_number(n->next);
+   n = NULL;
+   delete n;
+}
 
 // Définir une fonction test_32() qui construit le nombre 123 en utilisant de l'allocation
 // dynamique pour les agrégats, l'affiche puis libère la mémoire qui a été allouée. 
 void test_32()
 {
-    std::cout << "test_32: TODO\n";
+    std::cout << "test_32:\n";
+    Digit d1{1,nullptr};
+    Digit d2{2, &d1};
+    Digit d3{3, &d2};
+    Number n = &d3;
+    free_number(n);
 }
 
 // Écrire une fonction retournant un nombre construit à partir de l'argument reçu
-// Number build_number( unsigned long l )
-// {
-//     // TODO
-// }
+Number build_number( unsigned long l )
+{
+    Number n{new Digit{static_cast<DigitType>(l%number_base), nullptr}};
+    if (l >= number_base) n->next = build_number(l/number_base);
+    return n;
+}
 
 // Définir une fonction test_33() qui lit un entier fourni par l'utilisateur, construit
 // le nombre correspondant, l'affiche puis libère la mémoire qui a été allouée.
 void test_33()
 {
-    std::cout << "test_33: TODO\n";
+    std::cout << "test_33: \n";
+    Number n = build_number(123);
+    print_number(n);
+    std::cout << "\n";
+    free_number(n);
 }
 
 // Écrire une fonction retournant un nombre construit à partir des chiffres lus sur

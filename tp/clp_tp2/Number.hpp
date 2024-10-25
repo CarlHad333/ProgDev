@@ -10,27 +10,35 @@
 
 #include <iostream>
 #include <string>
-#include <utility>
 
 class Number {
 public:
-    Number( unsigned long l ) { /* TODO */ }
-    ~Number() { /* TODO */ }
- 
-    void print( std::ostream & out ) const { /* TODO */ }
+    // Constructeurs
+    Number(unsigned long l);
+
+    // Destructeur
+    ~Number();
+
+    // Affichage
+    void print(std::ostream& out) const;
 
 private:
     using DigitType = unsigned int;
-    // Un seul chiffre décimal par maillon : l'objectif ici n'est pas la performance
-    static const DigitType number_base{ 10u };
+    static const DigitType number_base{10u};
+
     struct Digit {
         DigitType digit_;
-        Digit * next_;
+        Digit* next_;
     };
-    Digit * first_;
+    Digit* first_;
+
+    // Méthodes internes
+    void print_recursive(const Digit* first_, std::ostream& out) const;
+    Digit* build_number(unsigned long l);
+    void destroy_number(Digit* first_);
 };
 
-inline std::ostream & operator<<( std::ostream & out, const Number & n )
+inline std::ostream& operator<<(std::ostream& out, const Number& n)
 {
     n.print( out );
     return out;
