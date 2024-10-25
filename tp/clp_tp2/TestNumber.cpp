@@ -118,6 +118,45 @@ TEST( TestNumber, TestOperateurIn )
     EXPECT_EQ(os.str(), nombre);
 }
 
+TEST( TESTNumber, TestAvance ){
+    // Test de l'opérateur +=
+    Number n1{ 333 };
+    n1 += 100;
+    std::ostringstream os;
+    os << n1;
+    EXPECT_EQ(os.str(), "433");
+
+    // Test de l'opérateur *=
+    Number n2{ 50 };
+    n2 *= 4;
+    std::ostringstream os2;
+    os2 << n2;
+    EXPECT_EQ(os2.str(), "200");
+
+    // Test de l'opérateur +
+    Number n3 = n1 + 567;
+    std::ostringstream os3;
+    os3 << n3;
+    EXPECT_EQ(os3.str(), "1000");
+
+    // Test de l'opérateur *
+    Number n4 = n3 * 2;
+    std::ostringstream os4;
+    os4 << n4;
+    EXPECT_EQ(os4.str(), "2000");
+
+    // Test de l'affectation par déplacement
+    Number n5 = std::move(n4);
+    std::ostringstream os5;
+    os5 << n5;
+    EXPECT_EQ(os5.str(), "2000");
+
+    // Vérification que n4 a été vidé après le déplacement
+    std::ostringstream os6;
+    os6 << n4;
+    EXPECT_EQ(os6.str(), "");
+}
+
 int main( int argc, char * argv[] )
 {
     std::srand( std::time( nullptr ));

@@ -17,6 +17,7 @@ public:
     Number(unsigned long l);
     Number(const Number& n);
     Number(std::string s);
+    Number(Number&& n);
 
     // Destructeur
     ~Number();
@@ -31,6 +32,10 @@ public:
 
     // Opérateur d'affectation
     Number& operator=(const Number& n);
+    Number operator*(unsigned int i) const;
+    Number operator+(unsigned int i) const;
+    Number& operator*=(unsigned int i);
+    Number& operator+=(unsigned int i);
 
 private:
     using DigitType = unsigned int;

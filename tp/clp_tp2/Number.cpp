@@ -18,6 +18,10 @@ Number::Number(const Number& n) : first_(nullptr) {
     first_ = copy_number(n.first_);
 }
 
+Number::Number(Number&& n) : first_(n.first_) {
+    n.first_ = nullptr; // Réinitialiser l'autre à nullptr
+}
+
 Number::~Number() {
     destroy_number(first_);
 }
@@ -120,6 +124,28 @@ void Number::destroy_number(Digit* first_) {
         destroy_number(first_->next_);
         delete first_;
     }
+}
+
+Number& Number::operator+=(unsigned int i) {
+    add_number(first_, i);
+    return *this;
+}
+
+Number Number::operator*(unsigned int i) const {
+    Number result(*this);
+    result.multiply(i);
+    return result;
+}
+
+Number& Number::operator*=(unsigned int i) {
+    multiply_number(first_, i);
+    return *this;
+}
+
+Number Number::operator+(unsigned int i) const {
+    Number result(*this);
+    result += i; // Utiliser l'opérateur +=
+    return result;
 }
 
 Number& Number::operator=(const Number& n) {
