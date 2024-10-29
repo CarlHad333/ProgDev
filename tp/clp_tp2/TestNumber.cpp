@@ -118,7 +118,7 @@ TEST( TestNumber, TestOperateurIn )
     EXPECT_EQ(os.str(), nombre);
 }
 
-TEST( TESTNumber, TestAvance ){
+TEST( TestNumber, TestAvance ){
     // Test de l'opérateur +=
     Number n1{ 333 };
     n1 += 100;

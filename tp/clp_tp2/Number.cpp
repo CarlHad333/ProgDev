@@ -11,11 +11,13 @@
 #include <string>
 
 Number::Number(unsigned long l) : first_(nullptr) {
-    first_ = build_number(l);
+    first_ = new Digit(l);
 }
 
 Number::Number(const Number& n) : first_(nullptr) {
-    first_ = copy_number(n.first_);
+    if (n.first_ != nullptr) {
+        first_ = new Digit(*n.first_); // Use the Digit copy constructor
+    }
 }
 
 Number::Number(Number&& n) : first_(n.first_) {
@@ -37,66 +39,66 @@ void Number::print_recursive(const Digit* first_, std::ostream& out) const {
     }
 }
 
-Number::Digit* Number::build_number(unsigned long l) {
-    Digit* first_{ new Digit{ static_cast<DigitType>(l % number_base), nullptr }};
-    if (l >= number_base) {
-        first_->next_ = build_number(l / number_base);
-    }
-    return first_;
-}
+// Number::Digit* Number::build_number(unsigned long l) {
+//     if (l == 0) return nullptr; // Base case for recursion
+//     // Create the current digit and recursively create the next digit
+//     return new Digit(static_cast<DigitType>(l % number_base), build_number(l / number_base));
+// }
 
-Number::Digit* Number::copy_number(const Digit* other) {
-    if (other == nullptr) return nullptr;
-    Digit* new_digit = new Digit{ other->digit_, copy_number(other->next_) };
-    return new_digit;
-}
+// Number::Digit* Number::copy_number(const Digit* other) {
+//     if (other == nullptr) return nullptr;
+//     Digit* new_digit = new Digit{ other->digit_, copy_number(other->next_) };
+//     return new_digit;
+// }
 
-Number::Digit* Number::build_string_number(const std::string& s, size_t index) {
-    if (index == -1) {
-        return nullptr;
-    }
+// Number::Digit* Number::build_string_number(const std::string& s, size_t index) {
+//     if (index == -1) {
+//         return nullptr;
+//     }
 
-    Digit* current = new Digit();
-    current->digit_ = s[index] - '0';
-    current->next_ = build_string_number(s, index - 1);
-    return current;
-}
+//     Digit* current = new Digit(0,nullptr);
+//     current->digit_ = s[index] - '0';
+//     current->next_ = build_string_number(s, index - 1);
+//     return current;
+// }
 
-void Number::add(unsigned int i) {
+void Number::add(unsigned long i) {
     add_number(first_, i);
 }
 
-void Number::add_number(Digit* first_, unsigned int i, unsigned long carry) {
+void Number::add_number(Digit* first_, unsigned long i, unsigned long carry) {
     if (first_ == nullptr) return;
     unsigned long add{ first_->digit_ + i + carry };
     first_->digit_ = add % number_base;
     if (first_->next_ != nullptr) {
         add_number(first_->next_, 0, add / number_base);
     } else if (add >= number_base) {
-        first_->next_ = build_number(add / number_base);
+        first_->next_ = new Digit(add / number_base);
     }
 }
 
-void Number::multiply(unsigned int i) {
+void Number::multiply(unsigned long i) {
     multiply_number(first_, i);
 }
 
-void Number::multiply_number(Digit* first_, unsigned int i, unsigned long carry) {
-    if (first_ == nullptr) return;
-    unsigned long mul{ first_->digit_ * i + carry };
+void Number::multiply_number(Digit* first_, unsigned long i, unsigned long carry) {
+    if (first_ == nullptr) {
+        return;
+    }
+    unsigned long mul = first_->digit_ * i + carry ;
     first_->digit_ = mul % number_base;
     if (first_->next_ != nullptr) {
         multiply_number(first_->next_, i, mul / number_base);
     } else if (mul >= number_base) {
-        first_->next_ = build_number(mul / number_base);
+        first_->next_ = new Digit(mul / number_base);
     }
 }
 
 Number factorial(unsigned int i) {
     if (i <= 1) return Number(1);
-    Number result(i);
-    while (--i > 0) {
-        result.multiply(i);
+    Number result(1);
+    for (unsigned long j = 2; j <= i; j++){
+        result.multiply(j);
     }
     return result;
 }
@@ -111,7 +113,7 @@ Number::Number(std::string s) : first_(nullptr) {
                 throw std::invalid_argument("La chaîne doit contenir uniquement des chiffres décimaux.");
             }
         }
-        first_ = build_string_number(s, s.size() - 1);
+        first_ = new Digit(s, s.size() - 1); // Use the new Digit constructor
     } catch (const std::invalid_argument& e) {
         std::cerr << "Argument invalide: " << e.what() << "\n";
     } catch (const std::out_of_range& e) {
@@ -126,23 +128,23 @@ void Number::destroy_number(Digit* first_) {
     }
 }
 
-Number& Number::operator+=(unsigned int i) {
+Number& Number::operator+=(unsigned long i) {
     add_number(first_, i);
     return *this;
 }
 
-Number Number::operator*(unsigned int i) const {
+Number Number::operator*(unsigned long i) const {
     Number result(*this);
     result.multiply(i);
     return result;
 }
 
-Number& Number::operator*=(unsigned int i) {
+Number& Number::operator*=(unsigned long i) {
     multiply_number(first_, i);
     return *this;
 }
 
-Number Number::operator+(unsigned int i) const {
+Number Number::operator+(unsigned long i) const {
     Number result(*this);
     result += i; // Utiliser l'opérateur +=
     return result;
