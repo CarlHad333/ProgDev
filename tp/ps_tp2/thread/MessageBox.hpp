@@ -23,7 +23,7 @@ public:
         std::unique_lock<std::mutex> lock(mutex);
         condition_full.wait(lock, [this] { return count < box_size_; });
         basic_put(message);
-        count++;
+        count = count + 1;
         condition_empty.notify_one();
     }
  
@@ -31,7 +31,7 @@ public:
         std::unique_lock<std::mutex> lock(mutex);
         condition_empty.wait(lock, [this] { return count > 0; });
         int message = basic_get();
-        count--;
+        count = count - 1;
         condition_full.notify_one();
         return message;
     }
@@ -39,7 +39,7 @@ private:
     std::mutex mutex;
     std::condition_variable condition_empty;
     std::condition_variable condition_full;
-    unsigned count = 0;
+    int count = 0;
 };
  
 

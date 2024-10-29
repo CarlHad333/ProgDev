@@ -59,14 +59,13 @@ void several_producers_and_consumers() {
 
     // - Créer entre 10 et 20 consommateurs et 2 fois plus de producteurs
     // - Attendre la fin des threads
-    int random_number = 10 + (rand() % 11);
+    int random_number = 10 + (std::rand() % 11);
 
     for (int i = 0; i < random_number; i++) {
         consommateur_threads.push_back(std::thread{Consumer{static_cast<unsigned int>((i+1)), box, random, 20}});
     }
-    
 
-    for (int i = 0; i < random_number / 2; i++) {
+    for (int i = 0; i < random_number * 2; i++) {
         producteur_threads.push_back(std::thread{Producer{static_cast<unsigned int>(i+random_number+1), box, random, 10}});
     }
     
