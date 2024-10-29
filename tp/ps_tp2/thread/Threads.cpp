@@ -23,10 +23,22 @@
 void one_producer_one_consumer() {
     // TODO :
     // - Créer un générateur de nombres aléatoires
+    Random random(10);
+    
     // - Créer une boîte à lettres
+    MessageBox box;
+
     // - Créer un producteur et un consommateur
+    Producer producteur(1,box,random,20);
+    Consumer consommateur(2,box,random,20);
+
     // - Créer les threads correspondants
+    std::thread producteur_thread(producteur);
+    std::thread consommateur_thread(consommateur);
+
     // - Attendre la fin des threads
+    producteur_thread.join();
+    consommateur_thread.join();
  
 }
 

@@ -24,6 +24,23 @@ public:
     using ProdOrCons::ProdOrCons;
  
     void operator()() override {
+        for (int i = 0; i < nb_messages_; ++i) {
+            // Attente aléatoire
+            std::this_thread::sleep_for(std::chrono::milliseconds(rand() % 100));
+            
+            // Génération d'un entier positif aléatoire entre -10 et 90
+            int message = (rand() % 100) - 10;
+            
+            {
+                osyncstream(std::cout) << "Producer " << this->name_ << " putting message " << message << "\n";
+            }
+            
+            box_.put(message);
+            
+            {
+                osyncstream(std::cout) << "Producer " << this->name_ << " put message " << message << "\n";
+            }
+        }
         // TODO : 
         // - Déposer dans box_ nb_messages_ entiers positifs avec attente
         //   aléatoire avant chaque dépôt.
