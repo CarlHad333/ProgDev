@@ -16,24 +16,31 @@
  * FIFO d'echange de messages entre producteurs et consommateurs
  * Version pour synchronisation entre threads
  */
+
 class MessageBox : public BasicMessageBox {
 public:
-    void put( int message ) {
-        // TODO :
-        // - Ajouter les instructions de synchronisation
-        // - Ne pas faire d'affichage dans cette méthode
-        basic_put( message );
+    void put(int message) {
+        std::unique_lock<std::mutex> lock(mutex);
+        condition_full.wait(lock, [this] { return count < box_size_; });
+        basic_put(message);
+        count++;
+        condition_empty.notify_one();
     }
  
     int get() {
-        // TODO :
-        // - Ajouter les instructions de synchronisation
-        // - Ne pas faire d'affichage dans cette méthode
-        int message{ basic_get() };
+        std::unique_lock<std::mutex> lock(mutex);
+        condition_empty.wait(lock, [this] { return count > 0; });
+        int message = basic_get();
+        count--;
+        condition_full.notify_one();
         return message;
     }
 private:
-    // TODO : 
-    // - Ajouter les objets de synchronisation
+    std::mutex mutex;
+    std::condition_variable condition_empty;
+    std::condition_variable condition_full;
+    unsigned count = 0;
 };
+ 
+
  
