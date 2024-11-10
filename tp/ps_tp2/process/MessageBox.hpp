@@ -14,6 +14,9 @@
 #include <boost/interprocess/sync/interprocess_mutex.hpp>
 #include <boost/interprocess/sync/interprocess_condition.hpp>
 
+#include <boost/interprocess/allocators/allocator.hpp>
+#include <boost/interprocess/managed_shared_memory.hpp>
+
 #include "../BasicMessageBox.hpp"
 
 /*
@@ -22,17 +25,28 @@
  */
 class MessageBox : public BasicMessageBox {
 public:
-    void put( int message ) {
-        // TODO : ajouter les mecanismes de synchronisation
-        basic_put( message );
+
+    void put(int message) {
+        boost::interprocess::scoped_lock<boost::interprocess::interprocess_mutex> lock(mutex);
+        not_full.wait(lock, [this] { return nb_messages < box_size_;});
+        basic_put(message);
+        nb_messages = nb_messages + 1;
+        not_empty.notify_one();
     }
  
     int get() {
-        // TODO : ajouter les mecanismes de synchronisation
-        int message{ basic_get() };
+        boost::interprocess::scoped_lock<boost::interprocess::interprocess_mutex> lock(mutex);
+        not_empty.wait(lock, [this] { return nb_messages > 0;});
+        int message = basic_get();
+        nb_messages = nb_messages - 1;
+        not_full.notify_one();
         return message;
     }
+
 private:
-    // TODO : ajouter les objets de synchronisation
+    boost::interprocess::interprocess_mutex mutex;
+    boost::interprocess::interprocess_condition not_full;
+    boost::interprocess::interprocess_condition not_empty;
+    unsigned int nb_messages = 0;
 };
  

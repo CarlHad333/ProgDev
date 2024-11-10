@@ -29,14 +29,8 @@ public:
             std::this_thread::sleep_for(std::chrono::milliseconds(rand() % 100));
             
             // Génération d'un entier positif aléatoire entre -10 et 90
-            int message = (rand() % 100) - 10;
-            
-            {
-                osyncstream(std::cout) << "Producer " << this->name_ << " putting message " << message << "\n";
-            }
-            
+            int message = random_engine_();    
             box_.put(message);
-            
             {
                 osyncstream(std::cout) << "Producer " << this->name_ << " put message " << message << "\n";
             }

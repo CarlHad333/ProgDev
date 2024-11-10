@@ -27,8 +27,12 @@ public:
     using ProdOrCons::ProdOrCons;
  
     void operator()() override {
-        // TODO : déposer dans box nb_messages nombres entiers positifs avec attente
-        // aléatoire entre chaque. Afficher des messages pour suivre l'avancement.
+        for (int i = 0; i < nb_messages_; i++) {
+            std::this_thread::sleep_for(std::chrono::duration<int, std::milli>(random_engine_()));
+            int message = random_engine_();
+            box_.put(message);
+            std::cout << "Producer posted this message : " << message << " \n";
+        }
     }
 };
 
@@ -37,9 +41,29 @@ int main()
 {
     using namespace boost::interprocess;
 
-    // TODO : créer la mémoire partagée, la projeter en mémoire,
-    // y construire la boîte à lettres, signaler au consommateur
-    // que la boîte est prête, lancer le producteur
+    // Remove existing resources from previous runs
+    shared_memory_object::remove("shared_memory");
+    named_semaphore::remove("messagebox_available");
+
+    // Creation du sémaphore et de la mémoire partagée
+    shared_memory_object shm(create_only, "shared_memory", read_write);
+    shm.truncate(sizeof(MessageBox));
+    mapped_region region(shm, read_write);
+    // Ouverture de la boite à lettre
+    MessageBox *message_box{ new( region.get_address() ) MessageBox()};
+
+    named_semaphore semaphore(create_only, "messagebox_available", 0);
+
+    semaphore.post();
+
+    // Execution du code Producer
+    Random generator(50);
+    Producer prod(1, *message_box, generator, 20);
+    prod();
+
+    // Clean up after execution
+    named_semaphore::remove("messagebox_available");
+    shared_memory_object::remove("shared_memory");
     
     return 0;
 }

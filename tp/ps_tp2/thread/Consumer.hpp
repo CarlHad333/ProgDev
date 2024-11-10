@@ -28,14 +28,13 @@ public:
         for (int i = 0; i < nb_messages_; ++i) {
             // Attente aléatoire
             std::this_thread::sleep_for(std::chrono::milliseconds(rand() % 100));
-            
             int message = box_.get();
-
-            osyncstream(std::cout) << "Consumer " << this->name_ << " got message " << message << "\n";
-            
             if (message < 0) {
                 osyncstream(std::cerr) << "Consumer " << this->name_ << " error: received negative message " << message << "\n";
+            } else {
+                osyncstream(std::cout) << "Consumer " << this->name_ << " got message " << message << "\n";
             }
+            
         // TODO :
         // - Retirer de box_ nb_messages_ entiers avec attente aléatoire avant
         //   chaque retrait.

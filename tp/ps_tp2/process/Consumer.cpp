@@ -6,6 +6,10 @@
  * c++ -std=c++20 Consumer.cpp -o Consumer -lpthread -lrt
  */
 
+#include <boost/interprocess/creation_tags.hpp>
+#include <boost/interprocess/errors.hpp>
+#include <boost/interprocess/exceptions.hpp>
+#include <chrono>
 #include <iostream>
 #include <thread>
 
@@ -27,10 +31,16 @@ public:
     using ProdOrCons::ProdOrCons;
  
     void operator()() override {
-        // TODO :retirer de box_ nb_messages_ entiers avec attente aléatoire avant
-        // chaque retrait. Afficher des messages pour suivre l'avancement.
-        // Afficher un message d'erreur si un nombre négatif est extrait.
+        for (int i = 0; i < nb_messages_; i++) {
+            std::this_thread::sleep_for(std::chrono::duration<int, std::milli>(random_engine_()));
+            int message = box_.get();
+            if (message < 0)
+                std::cout << "Consumer : Error Negative Number\n";
+            else
+                std::cout << "Consumer recieved : " << message << " \n";
+        }
     }
+
 };
 
 
@@ -38,9 +48,31 @@ int main()
 {
     using namespace boost::interprocess;
 
-    // TODO : attendre que le producteur ait signalé que la boîte
-    // est prête, accéder à la mémoire partagée, la projeter en mémoire,
-    // y accéder comme boîte à lettres, lancer le consommateur
+    bool sem_available = false;
+    while (!sem_available) {
+        try {
+            named_semaphore semaphore(open_only, "messagebox_available");
+            semaphore.wait();
+            sem_available = true;
+        } catch (const interprocess_exception& e) {
+            if (e.get_error_code() == boost::interprocess::not_found_error) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            } else {
+                throw;
+            }
+        }
+    }
+    
+    // Ouverture de la mémoire partagée
+    shared_memory_object shm(open_only, "shared_memory", read_write);
+    mapped_region region(shm, read_write);
+    // Ouverture de la boite à lettre
+    MessageBox *message_box = static_cast<MessageBox*>(region.get_address());
+
+    // Execution du code Consumer
+    Random generator(50);
+    Consumer cons(2, *message_box, generator, 20);
+    cons();
     
     return 0;
 }
