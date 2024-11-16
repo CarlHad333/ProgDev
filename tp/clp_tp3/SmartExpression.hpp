@@ -39,14 +39,24 @@ public:
 
     void print(std::ostream &out) const override { out << valeur_; }
 
-    std::shared_ptr<SmartExpression> derive(const std::string & /*var*/) const override {
-        return std::make_shared<Nombre>(0);
+    std::shared_ptr<SmartExpression> derive(const std::string &) const override {
+        return zero();
     }
 
     std::shared_ptr<SmartExpression> simplify() const override { return std::make_shared<Nombre>(*this); }
 
     bool isValeurZero() const override { return valeur_ == 0; }
     bool isValeurUn() const override { return valeur_ == 1; }
+
+    static std::shared_ptr<Nombre> zero() {
+        static auto instance = std::make_shared<Nombre>(0);
+        return instance;
+    }
+
+    static std::shared_ptr<Nombre> un() {
+        static auto instance = std::make_shared<Nombre>(1);
+        return instance;
+    }
 
 private:
     double valeur_;
@@ -60,7 +70,7 @@ public:
     void print(std::ostream &out) const override { out << var_; }
 
     std::shared_ptr<SmartExpression> derive(const std::string &var) const override {
-        return std::make_shared<Nombre>(var_ == var ? 1 : 0);
+        return var_ == var ? Nombre::un() : Nombre::zero();
     }
 
     std::shared_ptr<SmartExpression> simplify() const override {
