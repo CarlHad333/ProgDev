@@ -40,7 +40,7 @@ static int instances_destroyed_ = 0;
 class Expression {
 public:
     Expression(){ ++instances_created_; };
-    Expression(const Expression&) = default;
+    Expression(const Expression&) { ++ instances_created_; };
     virtual std::ostream &print(std::ostream &out) const = 0;
     virtual ~Expression() { ++instances_destroyed_; };
     virtual Expression *derive(std::string var) const = 0;

@@ -15,7 +15,7 @@
 
 void test_affichage(const std::shared_ptr<SmartExpression>& e, const std::string& expected) {
     std::ostringstream os;
-    os << *e;
+    e->print(os);
     EXPECT_EQ(os.str(), expected);
 }
 
@@ -90,5 +90,10 @@ TEST(TestSimplify, TestMultiplication) {
 
 int main(int argc, char* argv[]) {
     ::testing::InitGoogleTest(&argc, argv);
-    return RUN_ALL_TESTS();
+    int result = RUN_ALL_TESTS();
+    
+    std::cout << "Number of instances created: " << instances_created_ << std::endl;
+    std::cout << "Number of instances destroyed: " << instances_destroyed_ << std::endl;
+    
+    return result;
 }

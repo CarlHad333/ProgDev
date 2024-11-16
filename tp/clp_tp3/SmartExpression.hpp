@@ -13,9 +13,20 @@
 #include <utility>
 #include <memory>
 
+static int instances_created_ = 0;
+static int instances_destroyed_ = 0;
+
 class SmartExpression : public std::enable_shared_from_this<SmartExpression> {
 public:
-    virtual ~SmartExpression() = default;
+    SmartExpression() {
+        ++instances_created_;
+    }
+
+    SmartExpression(const SmartExpression&) { ++instances_created_;};
+
+    virtual ~SmartExpression() {
+        ++instances_destroyed_;
+    };
 
     // Méthodes virtuelles pures
     virtual void print(std::ostream &out) const = 0;
@@ -36,6 +47,7 @@ public:
 class Nombre : public SmartExpression {
 public:
     explicit Nombre(double valeur) : valeur_(valeur) {}
+    ~Nombre() override = default;
 
     void print(std::ostream &out) const override { out << valeur_; }
 
@@ -66,6 +78,7 @@ private:
 class Variable : public SmartExpression {
 public:
     explicit Variable(const std::string &var) : var_(var) {}
+    ~Variable() override = default;
 
     void print(std::ostream &out) const override { out << var_; }
 
@@ -90,6 +103,8 @@ class Operation : public SmartExpression {
 public:
     Operation(std::shared_ptr<SmartExpression> left, std::shared_ptr<SmartExpression> right)
         : op_left_(std::move(left)), op_right_(std::move(right)) {}
+
+    ~Operation() override {};
 
     bool isValeurZero() const override { return false; }
     bool isValeurUn() const override { return false; }
