@@ -44,6 +44,7 @@ public:
     virtual ~Expression() { ++instances_destroyed_; };
     virtual Expression *derive(std::string var) const = 0;
     void operator=(const Expression&) = delete;
+    virtual Expression* clone() const = 0;
 
 private:
 };
@@ -60,6 +61,7 @@ public:
     Nombre(double valeur) : valeur_(valeur) {};
     Nombre(const Nombre&) = default;
     void operator=(const Nombre&) = delete;
+    virtual Nombre* clone() const override { return new Nombre(*this); };
     ~Nombre() = default;
     Expression *derive(std::string var) const override { return new Nombre{0}; };  
 
@@ -78,6 +80,7 @@ public:
     Variable(std::string var) : var_(var) {};
     Variable(const Variable&) = default;
     void operator=(const Variable&) = delete;
+    virtual Variable* clone() const override { return new Variable(*this); };
     ~Variable() = default;
     Expression *derive(std::string var) const override {
         if (var_ == var) {
@@ -108,13 +111,16 @@ inline std::ostream &Variable::print(std::ostream &out) const {
 
 class Operation : public Expression {
 public:
-    Operation(Expression *left, Expression *right) : Expression(), op_left_(left), op_right_(right) {}
+    Operation(Expression *left, Expression *right) : Expression(), op_left_(left->clone()), op_right_(right->clone()) {}
     ~Operation() override {
         delete op_left_;
         delete op_right_;
     };
-    Operation(const Operation&) = delete;
+    Operation(const Operation& other) : op_left_(other.op_left_->clone()), op_right_(other.op_right_->clone()) {};
     Operation& operator=(const Operation&) = delete;
+    virtual std::ostream &print(std::ostream &out) const override = 0;
+    virtual Expression *derive(std::string var) const override = 0;
+
     
 
 protected:
@@ -122,6 +128,45 @@ protected:
     Expression *op_right_;
 
 private:
+};
+
+inline std::ostream &operator<<(std::ostream &out, const Operation &op)
+{
+    op.print(out);
+    return out;
+}
+
+
+class Addition : public Operation {
+public:
+    Addition(Expression* gauche, Expression* droite) : Operation{gauche, droite} {};
+    virtual Addition* clone() const override { return new Addition(*this); };
+
+    Expression* derive(std::string var) const override
+    {
+    Expression* gprime = op_left_->derive(var);
+    Expression* dprime = op_right_->derive(var);
+    Expression* result = new Addition(gprime, dprime);
+    delete gprime;
+    delete dprime;
+    return result;
+    };
+
+    std::ostream &print(std::ostream &out) const override;
+
+    };
+
+
+
+inline std::ostream &Addition::print(std::ostream &out) const
+{
+    
+  out << "(";
+  op_left_->print(out);
+  out << " + ";
+  op_right_->print(out);
+  out << ")";
+  return out;
 };
 
 

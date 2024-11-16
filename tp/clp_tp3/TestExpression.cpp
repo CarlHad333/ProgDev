@@ -55,6 +55,25 @@ TEST( TestDerivation, TestDerivationVariable1 )
     delete deriv; // Gérer manuellement à cause de new pour ne pas avoir des fuites de mémoire.
 }
 
+TEST( TestOperation, TestAddition )
+{
+    Variable v{ "a" };
+    Nombre n{42};
+    Addition a{  &v , &n  };
+    test_affichage(&a , "(a + 42)");
+    
+}
+
+TEST( TestOperation, TestDeriveAddition )
+{
+    Variable v{ "v" };
+    Nombre n{42};
+    Addition a{  &v , &n  };
+    Expression *derive = a.derive("v");
+    test_affichage(derive , "(1 + 0)");
+    delete derive;
+    
+}
 
 int main(int argc, char *argv[]) {
     ::testing::InitGoogleTest(&argc, argv);
