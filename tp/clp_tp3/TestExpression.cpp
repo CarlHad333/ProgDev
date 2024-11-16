@@ -83,6 +83,30 @@ TEST( TestOperation, TestDeriveMultiplication )
     delete derive;
 }
 
+TEST( Testsimplify, TestAddition )
+{
+    Variable x("p");
+    Nombre n(0);
+    Addition a(&x, &n);
+    Expression* simple = a.simplify();
+ 
+    test_affichage(simple , "p");
+    delete simple;
+    
+}
+
+TEST( Testsimplify, TestMultiplication )
+{
+    Variable x("i");
+    Nombre n(1);
+    Multiplication a(&x, &n);
+    Expression* simple = a.simplify();
+
+ 
+    test_affichage(simple , "i");
+    delete simple;
+    
+}
 
 int main(int argc, char *argv[]) {
     ::testing::InitGoogleTest(&argc, argv);

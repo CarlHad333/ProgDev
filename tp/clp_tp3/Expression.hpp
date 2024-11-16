@@ -32,6 +32,7 @@ Fonction de dérivation d'une expression mathématique :
 #include <ostream>
 #include <string>
 #include <utility>
+#include <sstream>
 
 static int instances_created_ = 0;
 static int instances_destroyed_ = 0;
@@ -45,6 +46,10 @@ public:
     virtual Expression *derive(std::string var) const = 0;
     void operator=(const Expression&) = delete;
     virtual Expression* clone() const = 0;
+    virtual Expression* simplify() const { return clone(); }
+    virtual bool isValeurZero() const = 0;
+    virtual bool isValeurUn() const = 0;
+
 
 private:
 };
@@ -62,11 +67,21 @@ public:
     Nombre(const Nombre&) = default;
     void operator=(const Nombre&) = delete;
     virtual Nombre* clone() const override { return new Nombre(*this); };
-    ~Nombre() = default;
+    ~Nombre() override = default;
     Expression *derive(std::string var) const override { return new Nombre{0}; };  
-
+    Expression* simplify() const override { return clone(); }
 
     std::ostream &print(std::ostream& out) const override;
+
+
+    bool isValeurZero() const override {
+        return valeur_ == 0;
+    }
+
+    bool isValeurUn() const override {
+        return valeur_ == 1;
+    }
+
 
 private:
     double valeur_;
@@ -81,7 +96,7 @@ public:
     Variable(const Variable&) = default;
     void operator=(const Variable&) = delete;
     virtual Variable* clone() const override { return new Variable(*this); };
-    ~Variable() = default;
+    ~Variable() override = default;
     Expression *derive(std::string var) const override {
         if (var_ == var) {
             return new Nombre{1};
@@ -90,6 +105,10 @@ public:
     };
 
     std::ostream &print(std::ostream& out) const override;
+
+    bool isValeurZero() const override { return false;};
+    bool isValeurUn() const override { return false;};
+
 
 private:
     std::string var_;
@@ -120,8 +139,10 @@ public:
     Operation& operator=(const Operation&) = delete;
     virtual std::ostream &print(std::ostream &out) const override = 0;
     virtual Expression *derive(std::string var) const override = 0;
+    virtual Expression* simplify() const override = 0;
 
-    
+    bool isValeurZero() const override { return false;};
+    bool isValeurUn() const override { return false;};
 
 protected:
     Expression *op_left_;
@@ -153,8 +174,32 @@ public:
 
     std::ostream &print(std::ostream &out) const override;
 
-    };
+        Expression* simplify() const override {
+        Expression* simplified_left = op_left_->simplify();
+        Expression* simplified_right = op_right_->simplify();
 
+        if (auto left_num = simplified_left) {
+            if (left_num->isValeurZero()) {
+                delete simplified_left;
+                return simplified_right;
+            }
+        }
+
+        if (auto right_num = simplified_right) {
+            if (right_num->isValeurZero()) {
+                delete simplified_right;
+                return simplified_left;
+            }
+        }
+
+        Expression* result = new Addition(simplified_left, simplified_right);
+        delete simplified_left;
+        delete simplified_right;
+        return result;
+
+
+    };
+};
 
 
 inline std::ostream &Addition::print(std::ostream &out) const {
@@ -183,8 +228,29 @@ public:
     };
 
     std::ostream &print(std::ostream &out) const override;
+    Expression* simplify() const override {
+        Expression* simplified_left = op_left_->simplify();
+        Expression* simplified_right = op_right_->simplify();
+        if (Nombre* nombreObject = dynamic_cast<Nombre*>(simplified_left)) {
+            if (nombreObject->isValeurUn()) {
+            delete simplified_left;
+            return simplified_right;
+        }
+        }
+
+        if (Nombre* nombreObject2 = dynamic_cast<Nombre*>(simplified_right)) {
+            if (nombreObject2->isValeurUn()) {
+            delete simplified_right;
+            return simplified_left;
+        }
+        }
+        Expression* result = new Multiplication(simplified_left, simplified_right);
+        delete simplified_left;
+        delete simplified_right;
+        return result;
 
     };
+};
 
 inline std::ostream &Multiplication::print(std::ostream &out) const {
     out << "(";
