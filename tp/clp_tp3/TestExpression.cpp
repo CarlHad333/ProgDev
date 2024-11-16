@@ -36,6 +36,7 @@ TEST( TestDerivation, TestDerivationNumber )
     Nombre n{ 32 };
     Expression *deriv = n.derive("c");
     test_affichage(deriv , "0");
+    delete deriv; // Gérer manuellement à cause de new pour ne pas avoir des fuites de mémoire.
 }
 
 TEST( TestDerivation, TestDerivationVariable0 )
@@ -43,6 +44,7 @@ TEST( TestDerivation, TestDerivationVariable0 )
     Variable v{ "l" };
     Expression *deriv = v.derive("l");
     test_affichage(deriv , "1");
+    delete deriv; // Gérer manuellement à cause de new pour ne pas avoir des fuites de mémoire.
 }
 
 TEST( TestDerivation, TestDerivationVariable1 )
@@ -50,11 +52,15 @@ TEST( TestDerivation, TestDerivationVariable1 )
     Variable v{ "x" };
     Expression *deriv = v.derive("y");
     test_affichage(deriv , "0");
+    delete deriv; // Gérer manuellement à cause de new pour ne pas avoir des fuites de mémoire.
 }
 
 
-int main( int argc, char * argv[] )
-{
-    ::testing::InitGoogleTest( &argc, argv );
-    return RUN_ALL_TESTS();
+int main(int argc, char *argv[]) {
+    ::testing::InitGoogleTest(&argc, argv);
+    int result = RUN_ALL_TESTS();
+
+    std::cout << "Number of instances created: " << instances_created_ << std::endl;
+    std::cout << "Number of instances deleted: " << instances_destroyed_ << std::endl;
+    return result;
 }

@@ -33,12 +33,15 @@ Fonction de dérivation d'une expression mathématique :
 #include <string>
 #include <utility>
 
+static int instances_created_ = 0;
+static int instances_destroyed_ = 0;
+
 class Expression {
 public:
-    Expression(){};
+    Expression(){ ++instances_created_; };
     Expression(const Expression&) = default;
     virtual std::ostream &print(std::ostream &out) const = 0;
-    virtual ~Expression() = default;
+    virtual ~Expression() { ++instances_destroyed_; };
     virtual Expression *derive(std::string var) const = 0;
     void operator=(const Expression&) = delete;
 
