@@ -5,60 +5,74 @@
  * Expression.hpp
  */
 
-
 /*
 L'intéret d'avoir une Super-classe Operation est :
-- Permet d'écrire du code commun pour toutes les opérations d'addition et de multiplication ou autres
+- Permet d'écrire du code commun pour toutes les opérations
 - Permet de manipuler des opérations de manière uniforme (polymorphisme)
 - Facilite l'ajout futur d'autres operation (Bonne conception et optimisation de temps)
   Ils peuvent avoir une même fonction comme afficher() pour afficher la réponse.
 */
 
 
+
 #ifndef EXPRESSION_HPP_INCLUDED
 #define EXPRESSION_HPP_INCLUDED
 
 #include <iostream>
+#include <ostream>
 #include <string>
 #include <utility>
 
 class Expression {
 public:
-    Expression();
-    virtual Expression *copy() const = 0;
-    virtual ~Expression();
+    Expression(){};
+    Expression(const Expression&) = default;
+    virtual std::ostream &print(std::ostream &out) const = 0;
+    virtual ~Expression() = default;
+    void operator=(const Expression&) = delete;
 
 private:
 };
 
-class Nombre : public Expression
-{
+inline std::ostream &operator<<(std::ostream &out, const Expression &exp) {
+    exp.print(out);
+    return out;
+}
+
+// Class for numerical values
+class Nombre : public Expression {
 public:
-    Nombre(int valeur)
-    {
-        this->valeur_ = valeur;
-    };
-    ~Nombre(){};
-    Nombre *copy() const override { return new Nombre{valeur_}; };
+    // Constructors
+    Nombre(double valeur) : valeur_(valeur) {};
+    Nombre(const Nombre&) = default;
+    void operator=(const Nombre&) = delete;
+    ~Nombre() = default;
+
+    std::ostream &print(std::ostream& out) const override;
 
 private:
-    int valeur_;
+    double valeur_;
 };
 
+inline std::ostream &Nombre::print(std::ostream &out) const { return out << this->valeur_;}
 
-class Variable : public Expression
-{
+class Variable : public Expression {
 public:
-    Variable(std::string var)
-    {
-        this->var_ = var;
-    };
-    ~Variable(){};
-    Variable *copy() const override { return new Variable{var_}; };
+    // Constructors
+    Variable(std::string var) : var_(var) {};
+    Variable(const Variable&) = default;
+    void operator=(const Variable&) = delete;
+    ~Variable() = default;
+
+    std::ostream &print(std::ostream& out) const override;
 
 private:
     std::string var_;
 };
+
+inline std::ostream &Variable::print(std::ostream &out) const {
+    return out << this->var_;
+}
 
 #endif
 

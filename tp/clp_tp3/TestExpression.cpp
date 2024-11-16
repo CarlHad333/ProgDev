@@ -13,7 +13,24 @@
 
 #include "Expression.hpp"
 
- 
+void test_affichage(Expression *e , std::string expected){
+    std::ostringstream os;
+    os << *e;
+    EXPECT_EQ( os.str(), expected );
+}
+
+TEST( TestExpression, TestNumber )
+{
+    Nombre n{ 333 };
+    test_affichage(&n, "333");
+}
+
+TEST( TestExpression, TestVariable)
+{
+    Variable v{ "x" };
+    test_affichage(&v, "x");
+}
+
 int main( int argc, char * argv[] )
 {
     ::testing::InitGoogleTest( &argc, argv );
