@@ -142,14 +142,13 @@ public:
     Addition(Expression* gauche, Expression* droite) : Operation{gauche, droite} {};
     virtual Addition* clone() const override { return new Addition(*this); };
 
-    Expression* derive(std::string var) const override
-    {
-    Expression* gprime = op_left_->derive(var);
-    Expression* dprime = op_right_->derive(var);
-    Expression* result = new Addition(gprime, dprime);
-    delete gprime;
-    delete dprime;
-    return result;
+    Expression* derive(std::string var) const override {
+        Expression* gprime = op_left_->derive(var);
+        Expression* dprime = op_right_->derive(var);
+        Expression* result = new Addition(gprime, dprime);
+        delete gprime;
+        delete dprime;
+        return result;
     };
 
     std::ostream &print(std::ostream &out) const override;
@@ -158,17 +157,43 @@ public:
 
 
 
-inline std::ostream &Addition::print(std::ostream &out) const
-{
-    
-  out << "(";
-  op_left_->print(out);
-  out << " + ";
-  op_right_->print(out);
-  out << ")";
-  return out;
+inline std::ostream &Addition::print(std::ostream &out) const {
+    out << "(";
+    op_left_->print(out);
+    out << " + ";
+    op_right_->print(out);
+    out << ")";
+    return out;
 };
 
+class Multiplication: public Operation {
+public:
+    Multiplication(Expression* gauche, Expression* droite) : Operation{gauche, droite} {};
+    virtual Multiplication* clone() const override { return new Multiplication(*this); };
+
+    Expression* derive(std::string var) const override {
+        Expression* gprime = op_left_->derive(var);
+        Expression* dprime = op_right_->derive(var);
+        Multiplication g(gprime, op_right_);
+        Multiplication d(op_left_, dprime);
+        Expression* result = new Addition(&g ,&d);
+        delete gprime;
+        delete dprime;
+        return result;
+    };
+
+    std::ostream &print(std::ostream &out) const override;
+
+    };
+
+inline std::ostream &Multiplication::print(std::ostream &out) const {
+    out << "(";
+    op_left_->print(out);
+    out << " * ";
+    op_right_->print(out);
+    out << ")";
+    return out;
+};
 
 #endif
 

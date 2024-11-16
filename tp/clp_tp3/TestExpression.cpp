@@ -61,7 +61,6 @@ TEST( TestOperation, TestAddition )
     Nombre n{42};
     Addition a{  &v , &n  };
     test_affichage(&a , "(a + 42)");
-    
 }
 
 TEST( TestOperation, TestDeriveAddition )
@@ -72,8 +71,18 @@ TEST( TestOperation, TestDeriveAddition )
     Expression *derive = a.derive("v");
     test_affichage(derive , "(1 + 0)");
     delete derive;
-    
 }
+
+TEST( TestOperation, TestDeriveMultiplication )
+{
+    Variable v{ "e" };
+    Nombre n{42};
+    Multiplication a{  &v , &n  };
+    Expression *derive = a.derive("e");
+    test_affichage(derive , "((1 * 42) + (e * 0))");
+    delete derive;
+}
+
 
 int main(int argc, char *argv[]) {
     ::testing::InitGoogleTest(&argc, argv);
