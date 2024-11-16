@@ -27,9 +27,31 @@ TEST( TestExpression, TestNumber )
 
 TEST( TestExpression, TestVariable)
 {
-    Variable v{ "x" };
-    test_affichage(&v, "x");
+    Variable v{ "c" };
+    test_affichage(&v, "c");
 }
+
+TEST( TestDerivation, TestDerivationNumber )
+{
+    Nombre n{ 32 };
+    Expression *deriv = n.derive("c");
+    test_affichage(deriv , "0");
+}
+
+TEST( TestDerivation, TestDerivationVariable0 )
+{
+    Variable v{ "l" };
+    Expression *deriv = v.derive("l");
+    test_affichage(deriv , "1");
+}
+
+TEST( TestDerivation, TestDerivationVariable1 )
+{
+    Variable v{ "x" };
+    Expression *deriv = v.derive("y");
+    test_affichage(deriv , "0");
+}
+
 
 int main( int argc, char * argv[] )
 {

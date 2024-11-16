@@ -13,7 +13,17 @@ L'intéret d'avoir une Super-classe Operation est :
   Ils peuvent avoir une même fonction comme afficher() pour afficher la réponse.
 */
 
-
+/*
+Fonction de dérivation d'une expression mathématique :
+- Arguments : 
+  1. L'expression à dériver, représentée par un objet (immuable).
+  2. La variable par rapport à laquelle la dérivation est effectuée.
+- Type de retour : une nouvelle instance représentant l'expression dérivée.
+- Comportement : l'expression d'entrée n'est jamais modifiée. Une nouvelle instance est créée pour représenter
+  l'expression dérivée, garantissant que l'état de l'objet initial reste inchangé.
+- Allocation : la création de la nouvelle instance peut impliquer une allocation dynamique
+  pour stocker l'expression résultante.
+*/
 
 #ifndef EXPRESSION_HPP_INCLUDED
 #define EXPRESSION_HPP_INCLUDED
@@ -29,6 +39,7 @@ public:
     Expression(const Expression&) = default;
     virtual std::ostream &print(std::ostream &out) const = 0;
     virtual ~Expression() = default;
+    virtual Expression *derive(std::string var) const = 0;
     void operator=(const Expression&) = delete;
 
 private:
@@ -47,6 +58,8 @@ public:
     Nombre(const Nombre&) = default;
     void operator=(const Nombre&) = delete;
     ~Nombre() = default;
+    Expression *derive(std::string var) const override { return new Nombre{0}; };  
+
 
     std::ostream &print(std::ostream& out) const override;
 
@@ -63,6 +76,12 @@ public:
     Variable(const Variable&) = default;
     void operator=(const Variable&) = delete;
     ~Variable() = default;
+    Expression *derive(std::string var) const override {
+        if (var_ == var) {
+            return new Nombre{1};
+        }
+        return new Nombre{0};
+    };
 
     std::ostream &print(std::ostream& out) const override;
 
