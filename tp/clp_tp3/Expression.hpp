@@ -96,6 +96,35 @@ inline std::ostream &Variable::print(std::ostream &out) const {
     return out << this->var_;
 }
 
+/*
+ * Classe Operation
+ * Représentation : chaque opérateur a deux opérandes (gauche et droite), stockés comme pointeurs (polymorphisme).
+ * Constructeur : reçoit deux pointeurs vers les opérandes.
+ * Gestion des arguments : l'opération s'approprie les opérandes et libère leur mémoire dans son destructeur.
+ * Allocation mémoire : les opérandes doivent être alloués dynamiquement avant de créer l'opération.
+ * Constructeur de copie : supprimé pour éviter des problèmes de gestion mémoire.
+ * Méthode principale : les sous-classes redéfinissent `derive` pour appliquer la dérivation à leur opérateur.
+ */
+
+class Operation : public Expression {
+public:
+    Operation(Expression *left, Expression *right) : Expression(), op_left_(left), op_right_(right) {}
+    ~Operation() override {
+        delete op_left_;
+        delete op_right_;
+    };
+    Operation(const Operation&) = delete;
+    Operation& operator=(const Operation&) = delete;
+    
+
+protected:
+    Expression *op_left_;
+    Expression *op_right_;
+
+private:
+};
+
+
 #endif
 
 
